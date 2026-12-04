@@ -21,6 +21,17 @@ postgresql:
   parameters:
     max_connections: "500"   # GitLab alone holds ~80 connections
 
+# --- Application databases (managed by CNPG; replaces the webapp chart's CI hook Jobs) ---
+# - name: database name; owner: login role that owns it.
+# - Existing databases/roles are adopted as-is (passwords untouched).
+# - createSecret: <namespace> (new apps only) generates the owner's password and writes it to
+#   <namespace>/postgres-credentials (POSTGRES_PASSWORD, SESSION_SECRET); set postgresql.secret: postgres-credentials in the webapp release.
+# - Removing an entry does NOT drop the database (databaseReclaimPolicy: retain).
+databases: []
+#  - name: my_app
+#    owner: my_app_admin
+#    createSecret: my-app
+
 # --- Storage ---
 storage:
   size: "10Gi"

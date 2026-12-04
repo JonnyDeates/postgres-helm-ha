@@ -1,0 +1,56 @@
+{{- /*
+Application databases, declared here instead of being created by CI hook Jobs with the superuser.
+Each entry in .Values.databases becomes:
+  - a managed role (in cluster.yaml, spec.managed.roles)
+  - a CNPG Database resource (databaseReclaimPolicy: retain, so removing an entry never drops data)
+  - with createSecret: <app namespace>, a generated password stored twice:
+      postgresql/<name>-db-owner   (basic-auth, read by CNPG to set the role password)
+      <app namespace>/postgres-credentials (POSTGRES_PASSWORD + SESSION_SECRET; webapp: postgresql.secret)
+    Passwords are generated once and kept across upgrades (lookup).
+*/ -}}
+{{- range .Values.databases }}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: {{ $.Values.name }}-{{ .name | replace "_" "-" }}
+  namespace: {{ $.Values.namespace }}
+spec:
+  cluster:
+    name: {{ $.Values.name }}
+  name: {{ .name }}
+  owner: {{ .owner }}
+  ensure: present
+  databaseReclaimPolicy: retain
+{{- if .createSecret }}
+{{- $ownerSecret := printf "%s-db-owner" (.name | replace "_" "-") }}
+{{- $existing := lookup "v1" "Secret" $.Values.namespace $ownerSecret }}
+{{- $password := randAlphaNum 32 }}
+{{- if and $existing $existing.data }}{{- $password = index $existing.data "password" | b64dec }}{{- end }}
+{{- $appSecret := lookup "v1" "Secret" .createSecret "postgres-credentials" }}
+{{- $session := randAlphaNum 64 }}
+{{- if and $appSecret $appSecret.data (hasKey $appSecret.data "SESSION_SECRET") }}{{- $session = index $appSecret.data "SESSION_SECRET" | b64dec }}{{- end }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $ownerSecret }}
+  namespace: {{ $.Values.namespace }}
+  labels:
+    cnpg.io/reload: "true"
+type: kubernetes.io/basic-auth
+stringData:
+  username: {{ .owner | quote }}
+  password: {{ $password | quote }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-credentials
+  namespace: {{ .createSecret }}
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: {{ $password | quote }}
+  SESSION_SECRET: {{ $session | quote }}
+{{- end }}
+{{- end }}

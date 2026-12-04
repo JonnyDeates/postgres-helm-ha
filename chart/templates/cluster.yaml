@@ -16,6 +16,23 @@ spec:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 
+  {{- with .Values.databases }}
+  # Application roles, managed by the CNPG operator. Without passwordSecret CNPG leaves an
+  # existing role's password alone; with createSecret the chart generates one (see databases.yaml).
+  managed:
+    roles:
+      {{- range . }}
+      - name: {{ .owner }}
+        ensure: present
+        login: true
+        inherit: true
+        {{- if .createSecret }}
+        passwordSecret:
+          name: {{ .name | replace "_" "-" }}-db-owner
+        {{- end }}
+      {{- end }}
+  {{- end }}
+
   {{- with .Values.postgresql.parameters }}
   postgresql:
     parameters:
