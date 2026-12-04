@@ -2,7 +2,8 @@
 # Longhorn volume backups and RKE2 etcd snapshots.
 #   garage : single-node S3 (data on this host's disk)
 #   caddy  : TLS in front of Garage with its own internal CA, so clients use https://
-# Only port 3443 (S3 over TLS) is exposed on the network; the Garage admin API is localhost-only.
+# Ports 3443 (by IP or name) and 443 (by name, s3-backup.jonnydeates.com) expose S3 over TLS;
+# the Garage admin API is localhost-only.
 services:
   garage:
     image: dxflrs/garage:v2.5.0@sha256:677e5b758e4425a325b811c425c026bf35a4bf42f7ddbaa773de3f4fd779a5a5
@@ -20,8 +21,10 @@ services:
     depends_on: [garage]
     environment:
       HOST_IP: ${HOST_IP:-192.168.25.60}
+      S3_HOSTNAME: ${S3_HOSTNAME:-s3-backup.jonnydeates.com}
     ports:
-      - "3443:3443" # S3 API over TLS
+      - "3443:3443" # S3 API over TLS (by IP or name)
+      - "443:443"   # S3 API over TLS by name (s3-backup.jonnydeates.com)
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./caddy-data:/data     # internal CA lives here: caddy-data/caddy/pki/authorities/local/root.crt

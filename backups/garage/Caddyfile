@@ -1,13 +1,14 @@
 {
-	# Caddy's own CA issues the certificate; clients trust caddy-data/caddy/pki/authorities/local/root.crt
+	# Caddy's own CA issues the certificates; clients trust its root CA (see README).
 	local_certs
 	skip_install_trust
-	# Clients connect by IP, so they send no SNI, and behind Docker's NAT the connection arrives on
+	# Clients that connect by IP send no SNI, and behind Docker's NAT the connection arrives on
 	# the container's IP. Without this, Caddy finds no matching certificate and aborts the handshake.
 	default_sni {$HOST_IP}
 }
 
-https://{$HOST_IP}:3443 {
+# By IP on 3443 (Longhorn), and by name on 443 (Rancher/RKE2 etcd, which requires a hostname).
+https://{$HOST_IP}:3443, https://{$S3_HOSTNAME}:3443, https://{$S3_HOSTNAME} {
 	tls internal
 	# The Host header is passed through unchanged (Caddy default), which S3 SigV4 signatures need.
 	reverse_proxy garage:3900

@@ -8,7 +8,8 @@ Runs on **jons-ubuntu-server (192.168.25.60)** and gives the cluster an S3 endpo
 | `longhorn-backups` | `longhorn-backup` | Longhorn volume backups (backup target) |
 | `etcd-snapshots` | `etcd-backup` | RKE2 etcd snapshots (Rancher cluster config) |
 
-* **Endpoint:** `https://192.168.25.60:3443`, region `garage`, path-style.
+* **Endpoint:** `https://192.168.25.60:3443` (Longhorn) or `https://s3-backup.jonnydeates.com` (port 443;
+  Rancher requires a hostname). Region `garage`, path-style. DNS: A record `s3-backup` -> 192.168.25.60 (DNS only).
 * **TLS:** Caddy terminates TLS with its own internal CA (`default_sni` = the host IP, because
   clients connect by IP without SNI). Clients must trust
   the root CA (valid 10 years), which is root-owned inside `caddy-data/`; read it with
@@ -49,7 +50,7 @@ Never put a lifecycle/expiry rule on this bucket; Longhorn manages its own reten
 
 ## Connect RKE2 etcd snapshots (Rancher)
 *Cluster Management → home-cluster → Edit Config → etcd → Backup snapshots to S3*:
-bucket `etcd-snapshots`, region `garage`, endpoint `192.168.25.60:3443`, folder `home-cluster`,
+bucket `etcd-snapshots`, region `garage`, endpoint `s3-backup.jonnydeates.com`, folder `home-cluster`,
 the etcd key/secret, and the CA certificate above as *Custom CA*.
 
 ## Operations
