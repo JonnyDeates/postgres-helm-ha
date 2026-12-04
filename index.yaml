@@ -3,7 +3,17 @@ entries:
   home-postgres-ha:
   - apiVersion: v2
     appVersion: "16.1"
-    created: "2026-12-04T23:23:37.597059222Z"
+    created: "2026-12-04T23:36:00.278824935Z"
+    description: A Helm chart for a High Availability PostgreSQL Cluster using CloudNativePG
+    digest: a448bde15e0ce5fbe2b6574946c6d16ac942e3392724a7bd3e58f9f09cd62309
+    name: home-postgres-ha
+    type: application
+    urls:
+    - https://JonnyDeates.github.io/postgres-helm-ha/home-postgres-ha-0.3.7.tgz
+    version: 0.3.7
+  - apiVersion: v2
+    appVersion: "16.1"
+    created: "2026-12-04T23:36:00.278610962Z"
     description: A Helm chart for a High Availability PostgreSQL Cluster using CloudNativePG
     digest: b0621bea33e34dc17a364eb6157575812cb50e76c9f973bc1e460b6cfa8d6afa
     name: home-postgres-ha
@@ -13,7 +23,7 @@ entries:
     version: 0.3.6
   - apiVersion: v2
     appVersion: "16.1"
-    created: "2026-12-04T23:23:37.596746444Z"
+    created: "2026-12-04T23:36:00.278457782Z"
     description: A Helm chart for a High Availability PostgreSQL Cluster using CloudNativePG
     digest: bbec1e71a8df7a9839ef315007fc6b9f0a0a0300ca22191fd12e1606f8e87dce
     name: home-postgres-ha
@@ -23,7 +33,7 @@ entries:
     version: 0.3.5
   - apiVersion: v2
     appVersion: "16.1"
-    created: "2026-12-04T23:23:37.596445748Z"
+    created: "2026-12-04T23:36:00.278301105Z"
     description: A Helm chart for a High Availability PostgreSQL Cluster using CloudNativePG
     digest: 0d285cab0190da6b81361a1361aa0f08de7db9fc6d415ad00bde80a0add20517
     name: home-postgres-ha
@@ -33,7 +43,7 @@ entries:
     version: 0.3.4
   - apiVersion: v2
     appVersion: "16.1"
-    created: "2026-12-04T23:23:37.596194075Z"
+    created: "2026-12-04T23:36:00.278165841Z"
     description: A Helm chart for a High Availability PostgreSQL Cluster using CloudNativePG
     digest: 4d31f40c1f693c03b7ecf177375802d1a441de8468e3c182235fe167dc2f9e51
     name: home-postgres-ha
@@ -43,7 +53,7 @@ entries:
     version: 0.3.3
   - apiVersion: v2
     appVersion: "16.1"
-    created: "2026-12-04T23:23:37.595939536Z"
+    created: "2026-12-04T23:36:00.278005319Z"
     description: A Helm chart for a High Availability PostgreSQL Cluster using CloudNativePG
     digest: fdbe82f7d5b0eec255bdb6561bbb0873a82dade210a932b88b9d8796f2243be6
     name: home-postgres-ha
@@ -53,7 +63,7 @@ entries:
     version: 0.3.2
   - apiVersion: v2
     appVersion: "16.1"
-    created: "2026-12-04T23:23:37.595608033Z"
+    created: "2026-12-04T23:36:00.277842834Z"
     description: A Helm chart for a High Availability PostgreSQL Cluster using CloudNativePG
     digest: 1996ff8e9022dc4eea17422fe05bb59465ccba45da3b9bd017cb1d6016f6abf9
     name: home-postgres-ha
@@ -61,4 +71,4 @@ entries:
     urls:
     - https://JonnyDeates.github.io/postgres-helm-ha/home-postgres-ha-0.3.0.tgz
     version: 0.3.0
-generated: "2026-12-04T23:23:37.595159609Z"
+generated: "2026-12-04T23:36:00.277490654Z"
