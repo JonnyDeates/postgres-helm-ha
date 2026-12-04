@@ -1,0 +1,96 @@
+# Nightly copy of every MinIO bucket (PostgreSQL backups, GitLab backups/registry/LFS/artifacts,
+# runner cache, ...) to the backup server over SFTP.
+#
+# Files that change or disappear in MinIO are NOT destroyed on the backup server: rclone moves the
+# old copy into minio-versions/<UTC date>/ (--backup-dir). Those dated folders are kept 30 days,
+# so an accidental bucket wipe or ransomware in MinIO can be recovered for a month.
+#
+# Secrets (create beforehand, not stored here):
+#   minio-ssh-secret          key id_ed25519  -> SSH key for jons-ubuntu-server@192.168.25.60
+#   minio-rclone-credentials  RCLONE_CONFIG_MYMINIO_ACCESS_KEY_ID / RCLONE_CONFIG_MYMINIO_SECRET_ACCESS_KEY
+#
+# Apply with `kubectl replace -f` (or apply after the first replace) so removed env entries are dropped.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: minio-remote-backup
+  namespace: minio
+  labels:
+    app.kubernetes.io/name: minio-remote-backup
+    app.kubernetes.io/part-of: backups
+spec:
+  schedule: "0 3 * * *" # 03:00 UTC, after the GitLab backup (01:00) and PostgreSQL backup (02:00)
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: minio-remote-backup
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: rclone
+              image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+              imagePullPolicy: IfNotPresent
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              envFrom:
+                - secretRef:
+                    name: minio-rclone-credentials
+              env:
+                - name: RCLONE_CONFIG_MYMINIO_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_MYMINIO_PROVIDER
+                  value: Minio
+                - name: RCLONE_CONFIG_MYMINIO_ENV_AUTH
+                  value: "false"
+                - name: RCLONE_CONFIG_MYMINIO_ENDPOINT
+                  value: http://minio.minio.svc.cluster.local:9000
+                - name: RCLONE_CONFIG_REMOTEHOST_TYPE
+                  value: sftp
+                - name: RCLONE_CONFIG_REMOTEHOST_HOST
+                  value: 192.168.25.60
+                - name: RCLONE_CONFIG_REMOTEHOST_USER
+                  value: jons-ubuntu-server
+                - name: RCLONE_CONFIG_REMOTEHOST_KEY_FILE
+                  value: /etc/ssh-key/id_ed25519
+                - name: RCLONE_CONFIG_REMOTEHOST_SKIP_LINKS
+                  value: "true"
+                - name: DEST
+                  value: remotehost:/home/jons-ubuntu-server/backups/minio
+                - name: VERSIONS
+                  value: remotehost:/home/jons-ubuntu-server/backups/minio-versions
+                - name: KEEP_DAYS
+                  value: "30"
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  today=$(date -u +%Y-%m-%d)
+                  echo "MinIO -> $DEST (changed/deleted files -> $VERSIONS/$today)"
+                  rclone sync myminio: "$DEST" --backup-dir "$VERSIONS/$today" \
+                    --transfers=4 --checkers=8 --stats=60s --stats-one-line --stats-log-level NOTICE
+
+                  # Prune version folders by their *folder* date (file mtimes are preserved when
+                  # moved, so --min-age would delete old files the moment they are moved).
+                  cutoff=$(date -u -d "@$(( $(date +%s) - KEEP_DAYS * 86400 ))" +%Y-%m-%d)
+                  for d in $(rclone lsf --dirs-only "$VERSIONS" 2>/dev/null || true); do
+                    d=${d%/}
+                    if [ "$d" \< "$cutoff" ]; then echo "Pruning $VERSIONS/$d"; rclone purge "$VERSIONS/$d"; fi
+                  done
+                  echo "Backup complete."
+              volumeMounts:
+                - name: ssh-key
+                  mountPath: /etc/ssh-key
+                  readOnly: true
+          volumes:
+            - name: ssh-key
+              secret:
+                secretName: minio-ssh-secret
+                defaultMode: 0400
