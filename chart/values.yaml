@@ -8,12 +8,13 @@ instances: 3
 
 # --- Resources (per instance) ---
 # The primary uses ~620Mi (backends + shared_buffers); the rest of its footprint is page cache.
+# Limit is generous for large migrations (big index builds / sorts); the request is what's reserved.
 resources:
   requests:
     cpu: 100m
     memory: 1Gi
   limits:
-    memory: 2Gi
+    memory: 6Gi
 
 # --- PostgreSQL parameters (CNPG fills in its own defaults for anything not listed) ---
 postgresql:
