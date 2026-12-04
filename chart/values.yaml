@@ -6,6 +6,20 @@ namespace: "database"
 # 3 instances: 1 Primary, 2 Replicas (Master-Slave)
 instances: 3
 
+# --- Resources (per instance) ---
+# The primary uses ~620Mi (backends + shared_buffers); the rest of its footprint is page cache.
+resources:
+  requests:
+    cpu: 100m
+    memory: 1Gi
+  limits:
+    memory: 2Gi
+
+# --- PostgreSQL parameters (CNPG fills in its own defaults for anything not listed) ---
+postgresql:
+  parameters:
+    max_connections: "500"   # GitLab alone holds ~80 connections
+
 # --- Storage ---
 storage:
   size: "10Gi"

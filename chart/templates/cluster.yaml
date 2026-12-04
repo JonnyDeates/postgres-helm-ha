@@ -8,6 +8,21 @@ spec:
 
   # Automated Failover Logic
   primaryUpdateStrategy: unsupervised
+  # Restart replicas first, then move the primary role (seconds of interruption, not a full restart)
+  primaryUpdateMethod: switchover
+
+  {{- with .Values.resources }}
+  resources:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+
+  {{- with .Values.postgresql.parameters }}
+  postgresql:
+    parameters:
+      {{- range $k, $v := . }}
+      {{ $k }}: {{ $v | quote }}
+      {{- end }}
+  {{- end }}
 
   storage:
     size: {{ .Values.storage.size }}
