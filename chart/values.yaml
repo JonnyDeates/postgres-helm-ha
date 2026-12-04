@@ -20,7 +20,10 @@ superuser:
 backup:
   enabled: true
   retentionPolicy: "30d"
-  schedule: "0 2 * * * *" # Daily at 2 AM
+  # CNPG uses a 6-field cron with SECONDS first: "sec min hour dom month dow".
+  # "0 0 2 * * *" = daily at 02:00. (A 5-field value like "0 2 * * *" is read as
+  # sec=0 min=2 every hour, i.e. an hourly full backup.)
+  schedule: "0 0 2 * * *"
 
   # SSH Remote Backup (optional)
   ssh:
