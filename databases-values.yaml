@@ -1,0 +1,17 @@
+# Values for the live `postgresql` release (chart home-postgres-ha >= 0.3.7) that declare the
+# application databases. Applied with:
+#   helm upgrade postgresql <chart> -n postgresql --reset-then-reuse-values -f databases-values.yaml
+#
+# Existing databases are adopted as-is (no passwordSecret -> CNPG leaves the role password alone).
+# createSecret: <app namespace> -> the chart generates the owner password and writes
+#   <namespace>/postgres-credentials; the app's pipeline/values.yaml sets
+#   postgresql.secret: postgres-credentials.
+# Removing an entry never drops the database (databaseReclaimPolicy: retain).
+databases:
+  - {name: chess2, owner: chess2_admin}
+  - {name: galactic_threads, owner: galactic_threads_admin}
+  - {name: jonny_deates_portfolio, owner: jonny_deates_portfolio_admin}
+  - {name: koi_coin, owner: koicoinadmin, createSecret: koi-coin}
+  - {name: koi_goal_keeper, owner: koigoalkeeperadmin, createSecret: koi-goal-keeper}
+  - {name: gitlab, owner: gitlab_admin}
+  - {name: vaultwarden, owner: vault_warden_super_admin}
