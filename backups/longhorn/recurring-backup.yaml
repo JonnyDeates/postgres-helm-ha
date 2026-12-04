@@ -1,0 +1,20 @@
+# Daily Longhorn backup of the volumes that are NOT already covered by another backup:
+#   gitlab/repo-data-gitlab-gitaly-0   (git repositories; also in the nightly GitLab backup tar)
+#   trilium/pvc-trilium                (notes)
+#   excalidraw/excalidraw-redis        (share links / collab rooms)
+#   vaultwarden/vaultwarden-data-...   (signing key; vault data itself is in PostgreSQL)
+# PostgreSQL volumes are backed up by CNPG, MinIO by the rclone job, so they are excluded.
+# Volumes join via the label  recurring-job-group.longhorn.io/backup-daily=enabled  (label-volumes.sh).
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: backup-daily
+  namespace: longhorn-system
+spec:
+  task: backup
+  cron: "0 4 * * *"   # 04:00 UTC, after the GitLab (01:00), PostgreSQL (02:00) and MinIO (03:00) jobs
+  retain: 5   # capped by Longhorn setting recurring-job-max-retention (currently 5)
+  concurrency: 2
+  groups: ["backup-daily"]
+  labels:
+    backup: daily
