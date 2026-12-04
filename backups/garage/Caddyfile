@@ -1,0 +1,11 @@
+{
+	# Caddy's own CA issues the certificate; clients trust caddy-data/caddy/pki/authorities/local/root.crt
+	local_certs
+	skip_install_trust
+}
+
+https://{$HOST_IP}:3443 {
+	tls internal
+	# The Host header is passed through unchanged (Caddy default), which S3 SigV4 signatures need.
+	reverse_proxy garage:3900
+}

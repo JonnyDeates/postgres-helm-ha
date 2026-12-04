@@ -1,0 +1,5 @@
+garage.toml
+meta/
+data/
+caddy-data/
+caddy-config/
