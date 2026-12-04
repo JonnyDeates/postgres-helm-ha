@@ -9,8 +9,11 @@ Runs on **jons-ubuntu-server (192.168.25.60)** and gives the cluster an S3 endpo
 | `etcd-snapshots` | `etcd-backup` | RKE2 etcd snapshots (Rancher cluster config) |
 
 * **Endpoint:** `https://192.168.25.60:3443`, region `garage`, path-style.
-* **TLS:** Caddy terminates TLS with its own internal CA. Clients must trust
-  `caddy-data/caddy/pki/authorities/local/root.crt` (valid 10 years) and connect by the IP above
+* **TLS:** Caddy terminates TLS with its own internal CA (`default_sni` = the host IP, because
+  clients connect by IP without SNI). Clients must trust
+  the root CA (valid 10 years), which is root-owned inside `caddy-data/`; read it with
+  `docker compose exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > garage-ca.crt`.
+  Connect by the IP above
   (the certificate is issued for that IP).
 * **Not exposed:** Garage's S3 (3900) and RPC (3901) ports; the admin API/UI is on `127.0.0.1:3903`.
 * **Images:** `dxflrs/garage:v2.5.0`, `caddy:2.11.9-alpine`, both pinned by digest.
@@ -39,7 +42,7 @@ kubectl -n longhorn-system create secret generic longhorn-backup-target \
   --from-literal=AWS_ACCESS_KEY_ID=<longhorn key id> \
   --from-literal=AWS_SECRET_ACCESS_KEY=<longhorn secret> \
   --from-literal=AWS_ENDPOINTS=https://192.168.25.60:3443 \
-  --from-file=AWS_CERT=caddy-data/caddy/pki/authorities/local/root.crt
+  --from-file=AWS_CERT=garage-ca.crt
 ```
 Backup target URL: `s3://longhorn-backups@garage/`, credential secret `longhorn-backup-target`.
 Never put a lifecycle/expiry rule on this bucket; Longhorn manages its own retention.

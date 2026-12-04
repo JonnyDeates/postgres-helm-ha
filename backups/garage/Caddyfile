@@ -2,6 +2,9 @@
 	# Caddy's own CA issues the certificate; clients trust caddy-data/caddy/pki/authorities/local/root.crt
 	local_certs
 	skip_install_trust
+	# Clients connect by IP, so they send no SNI, and behind Docker's NAT the connection arrives on
+	# the container's IP. Without this, Caddy finds no matching certificate and aborts the handshake.
+	default_sni {$HOST_IP}
 }
 
 https://{$HOST_IP}:3443 {
