@@ -1,21 +1,55 @@
-# Daily Longhorn backup of the volumes that are NOT already covered by another backup:
-#   gitlab/repo-data-gitlab-gitaly-0   (git repositories; also in the nightly GitLab backup tar)
-#   trilium/pvc-trilium                (notes)
-#   excalidraw/excalidraw-redis        (share links / collab rooms)
-#   vaultwarden/vaultwarden-data-...   (signing key; vault data itself is in PostgreSQL)
-# PostgreSQL volumes are backed up by CNPG, MinIO by the rclone job, so they are excluded.
-# Volumes join via the label  recurring-job-group.longhorn.io/backup-daily=enabled  (label-volumes.sh).
+# Longhorn backups to Garage on the backup server, with grandfather-father-son retention:
+#   daily   keep 30  -> every day for a month
+#   monthly keep 12  -> 1st of each month for a year
+#   yearly  keep 10  -> Jan 1st of each year
+# Requires the Longhorn setting recurring-job-max-retention >= 30.
+#
+# Volumes covered (not already backed up by something else), joined via the label
+#   recurring-job-group.longhorn.io/backup-gfs=enabled   (see label-volumes.sh):
+#   gitlab/repo-data-gitlab-gitaly-0, trilium/pvc-trilium, excalidraw/excalidraw-redis,
+#   vaultwarden/vaultwarden-data-vaultwarden-0
+# PostgreSQL volumes are covered by CNPG + pg_dumpall, MinIO by the rclone job.
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
 metadata:
   name: backup-daily
   namespace: longhorn-system
 spec:
-  name: backup-daily  # Longhorn requires the name in spec as well
+  name: backup-daily   # Longhorn requires the name in spec as well
   task: backup
-  cron: "0 4 * * *"   # 04:00 UTC, after the GitLab (01:00), PostgreSQL (02:00) and MinIO (03:00) jobs
-  retain: 5   # capped by Longhorn setting recurring-job-max-retention (currently 5)
+  cron: "0 4 * * *"    # 04:00 UTC daily
+  retain: 30
   concurrency: 2
-  groups: ["backup-daily"]
+  groups: ["backup-gfs"]
   labels:
     backup: daily
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: backup-monthly
+  namespace: longhorn-system
+spec:
+  name: backup-monthly
+  task: backup
+  cron: "0 5 1 * *"    # 05:00 UTC on the 1st
+  retain: 12
+  concurrency: 2
+  groups: ["backup-gfs"]
+  labels:
+    backup: monthly
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: backup-yearly
+  namespace: longhorn-system
+spec:
+  name: backup-yearly
+  task: backup
+  cron: "0 6 1 1 *"    # 06:00 UTC on Jan 1st
+  retain: 10
+  concurrency: 2
+  groups: ["backup-gfs"]
+  labels:
+    backup: yearly

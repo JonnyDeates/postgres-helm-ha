@@ -42,7 +42,7 @@ kubectl -n longhorn-system create secret generic longhorn-backup-target \
   --from-literal=AWS_ACCESS_KEY_ID=<longhorn key id> \
   --from-literal=AWS_SECRET_ACCESS_KEY=<longhorn secret> \
   --from-literal=AWS_ENDPOINTS=https://192.168.25.60:3443 \
-  --from-file=AWS_CERT=garage-ca.crt
+  --from-literal=AWS_CERT="$(cat garage-ca.crt)"   # no trailing newline (Longhorn rejects it)
 ```
 Backup target URL: `s3://longhorn-backups@garage/`, credential secret `longhorn-backup-target`.
 Never put a lifecycle/expiry rule on this bucket; Longhorn manages its own retention.
