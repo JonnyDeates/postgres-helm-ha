@@ -3,17 +3,18 @@
 #   helm upgrade postgresql <chart> -n postgresql --reset-then-reuse-values -f databases-values.yaml
 #
 # Existing databases are adopted as-is (no passwordSecret -> CNPG leaves the role password alone).
+# namespace: <app namespace> (or createSecret) -> that namespace may connect (NetworkPolicy).
 # createSecret: <app namespace> -> the chart generates the owner password and writes
 #   <namespace>/postgres-credentials; the app's pipeline/values.yaml sets
 #   postgresql.secret: postgres-credentials.
 # Removing an entry never drops the database (databaseReclaimPolicy: retain).
 databases:
-  - {name: chess2, owner: chess2_admin}
-  - {name: galactic_threads, owner: galactic_threads_admin}
-  - {name: jonny_deates_portfolio, owner: jonny_deates_portfolio_admin}
+  - {name: chess2, owner: chess2_admin, namespace: chess2}
+  - {name: galactic_threads, owner: galactic_threads_admin, namespace: galactic-threads}
+  - {name: jonny_deates_portfolio, owner: jonny_deates_portfolio_admin, namespace: jonny-deates-portfolio}
   - {name: koi_coin, owner: koicoinadmin, createSecret: koi-coin}
   - {name: koi_goal_keeper, owner: koigoalkeeperadmin, createSecret: koi-goal-keeper}
-  - {name: gitlab, owner: gitlab_admin}
-  - {name: vaultwarden, owner: vault_warden_super_admin}
+  - {name: gitlab, owner: gitlab_admin, namespace: gitlab}
+  - {name: vaultwarden, owner: vault_warden_super_admin, namespace: vaultwarden}
   - {name: appliance_remedy, owner: appliance_remedy_admin, createSecret: appliance-remedy}
   - {name: korean_practice, owner: korean_practice_admin, createSecret: korean-vocab-practice}

@@ -1,0 +1,48 @@
+{{- /*
+Only known clients may connect to the Postgres instances.
+  - every namespace in .Values.databases (entry `namespace`, or `createSecret`) -> 5432
+  - networkPolicy.extraNamespaces -> 5432
+  - pods in this namespace (replication between instances, pg_dumpall CronJob)
+  - the CNPG operator namespace (instance status/management)
+Traffic from the pod's own node (kubelet probes) is always allowed. Egress is not restricted.
+Onboarding an app: its `databases:` entry is enough; the namespace is allowed automatically.
+*/}}
+{{- if .Values.networkPolicy.enabled }}
+{{- $namespaces := list }}
+{{- range .Values.databases }}
+{{- $ns := .namespace | default .createSecret }}
+{{- if not $ns }}{{ fail (printf "databases entry %q needs `namespace:` (the app namespace allowed to connect)" .name) }}{{ end }}
+{{- $namespaces = append $namespaces $ns }}
+{{- end }}
+{{- $namespaces = concat $namespaces (.Values.networkPolicy.extraNamespaces | default list) | uniq | sortAlpha }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Values.name }}-clients
+  namespace: {{ .Values.namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: {{ .Values.name }}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.operatorNamespace }}
+    {{- if $namespaces }}
+    - from:
+        - namespaceSelector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values:
+                  {{- toYaml $namespaces | nindent 18 }}
+      ports:
+        - protocol: TCP
+          port: 5432
+    {{- end }}
+{{- end }}

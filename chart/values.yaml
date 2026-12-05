@@ -30,7 +30,7 @@ postgresql:
 databases: []
 #  - name: my_app
 #    owner: my_app_admin
-#    createSecret: my-app
+#    createSecret: my-app      # or namespace: my-app (no Secret). Either one allows that namespace to connect (networkPolicy).
 
 # --- Storage ---
 storage:
@@ -87,3 +87,10 @@ backup:
 # --- Monitoring ---
 monitoring:
   enablePodMonitor: false
+# --- Network policy ---
+# Only clients from the databases' namespaces (+ extraNamespaces), this namespace, and the
+# CNPG operator may connect. See templates/networkpolicy.yaml.
+networkPolicy:
+  enabled: true
+  operatorNamespace: cnpg-system
+  extraNamespaces: []   # namespaces that need 5432 without a databases entry
