@@ -15,3 +15,4 @@ databases:
   - {name: koi_goal_keeper, owner: koigoalkeeperadmin, createSecret: koi-goal-keeper}
   - {name: gitlab, owner: gitlab_admin}
   - {name: vaultwarden, owner: vault_warden_super_admin}
+  - {name: appliance_remedy, owner: appliance_remedy_admin, createSecret: appliance-remedy}
