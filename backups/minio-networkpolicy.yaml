@@ -1,0 +1,48 @@
+# Only known clients may connect to MinIO (namespace minio, upstream chart via Rancher, which
+# has no usable NetworkPolicy option, so this is applied by hand):
+#   kubectl --context home-cluster apply -f minio-networkpolicy.yaml
+#
+#   API 9000:     gitlab (uploads, artifacts, registry, backups, runner cache),
+#                 jonny-deates-portfolio (jons-blog bucket),
+#                 postgresql (CNPG base backups + WAL, from the instance pods),
+#                 minio (rclone backup CronJob, the console calling the API)
+#   Console 9001: ingress-nginx only (https://minio.jonnydeates.com, LAN allowlist on the Ingress)
+#
+# `kubectl port-forward` is not affected. Traffic from the pod's own node is always allowed.
+# Onboarding an app that uses MinIO: add its namespace to the 9000 list (plus its bucket and a
+# scoped MinIO user, see home-cluster-notes/06-next.md "MinIO keys").
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: minio-clients
+  namespace: minio
+spec:
+  podSelector:
+    matchLabels:
+      app: minio
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values:
+                  - gitlab
+                  - jonny-deates-portfolio
+                  - minio
+                  - postgresql
+      ports:
+        - protocol: TCP
+          port: 9000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: rke2-ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 9001
