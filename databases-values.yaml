@@ -16,3 +16,4 @@ databases:
   - {name: gitlab, owner: gitlab_admin}
   - {name: vaultwarden, owner: vault_warden_super_admin}
   - {name: appliance_remedy, owner: appliance_remedy_admin, createSecret: appliance-remedy}
+  - {name: korean_practice, owner: korean_practice_admin, createSecret: korean-vocab-practice}
