@@ -19,7 +19,7 @@ spec:
   task: backup
   cron: "0 4 * * *"    # 04:00 UTC daily
   retain: 30
-  concurrency: 2
+  concurrency: 1      # one volume at a time: parallel backups spiked etcd latency (2026-12-06)
   groups: ["backup-gfs"]
   labels:
     backup: daily
@@ -34,7 +34,7 @@ spec:
   task: backup
   cron: "0 5 1 * *"    # 05:00 UTC on the 1st
   retain: 12
-  concurrency: 2
+  concurrency: 1      # one volume at a time: parallel backups spiked etcd latency (2026-12-06)
   groups: ["backup-gfs"]
   labels:
     backup: monthly
@@ -49,7 +49,24 @@ spec:
   task: backup
   cron: "0 6 1 1 *"    # 06:00 UTC on Jan 1st
   retain: 10
-  concurrency: 2
+  concurrency: 1      # one volume at a time: parallel backups spiked etcd latency (2026-12-06)
   groups: ["backup-gfs"]
   labels:
     backup: yearly
+---
+# Daily snapshot of the MinIO volume (label recurring-job.longhorn.io/snapshot-daily=enabled),
+# retain 1. 05:30 UTC: clear of Rancher's etcd snapshots (00/06/12/18:00) and the 04:00 backups;
+# at 00:00 it coincided with the etcd snapshot and caused the night's worst etcd slowdown.
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: snapshot-daily
+  namespace: longhorn-system
+spec:
+  name: snapshot-daily
+  task: snapshot
+  cron: "30 5 * * *"
+  retain: 1
+  concurrency: 1
+  groups: []
+  labels: {}
