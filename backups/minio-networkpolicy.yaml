@@ -44,7 +44,7 @@ spec:
             matchExpressions:
               - key: app.kubernetes.io/name
                 operator: In
-                values: [rke2-ingress-nginx, rke2-traefik]  # both during the Traefik migration
+                values: [rke2-traefik]  # Traefik (ingress-nginx removed 2026-12-07)
       ports:
         - protocol: TCP
           port: 9001
