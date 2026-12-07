@@ -1,0 +1,22 @@
+# Pod Security "restricted" for the MinIO release (chart minio/minio 5.4.0). Apply on top of the
+# release's existing values (which hold the root credentials, so they are not in git):
+#   helm upgrade minio minio/minio --version 5.4.0 -n minio --reset-then-reuse-values --no-hooks \
+#     -f minio-security-values.yaml
+# Single pod with a ReadWriteOnce volume: RollingUpdate deadlocks (the new pod waits forever for the
+# old one to release the volume). Recreate stops the old pod first (~1 min of MinIO downtime per rollout).
+deploymentUpdate:
+  type: Recreate
+securityContext:
+  enabled: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: "OnRootMismatch"
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+containerSecurityContext:
+  readOnlyRootFilesystem: false
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]

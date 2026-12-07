@@ -32,6 +32,14 @@ spec:
             app.kubernetes.io/name: minio-remote-backup
         spec:
           restartPolicy: OnFailure
+          # Pod Security "restricted": non-root; fsGroup lets that user read the SSH key (mode 0440)
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: rclone
               image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
@@ -47,6 +55,8 @@ spec:
                 - secretRef:
                     name: minio-rclone-credentials
               env:
+                - name: HOME              # rclone's cache/config dir for the non-root user
+                  value: /tmp
                 - name: RCLONE_CONFIG_MYMINIO_TYPE
                   value: s3
                 - name: RCLONE_CONFIG_MYMINIO_PROVIDER
@@ -96,4 +106,4 @@ spec:
             - name: ssh-key
               secret:
                 secretName: minio-ssh-secret
-                defaultMode: 0400
+                defaultMode: 0440   # owner + fsGroup (the job runs as non-root 65532)
