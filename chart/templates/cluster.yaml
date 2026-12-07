@@ -5,6 +5,10 @@ metadata:
   namespace: {{ .Values.namespace }}
 spec:
   instances: {{ .Values.instances }}
+  {{- with .Values.imageName }}
+  # PostgreSQL image (minor updates: rolling restart, replicas first, then switchover)
+  imageName: {{ . }}
+  {{- end }}
 
   # Automated Failover Logic
   primaryUpdateStrategy: unsupervised

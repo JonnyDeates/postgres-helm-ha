@@ -2,6 +2,11 @@
 name: "home-db"
 namespace: "database"
 
+# --- PostgreSQL image ---
+# Pinned so minor updates are deliberate (empty = CNPG's default at creation time, then frozen).
+# Same major only (18.x); a major upgrade is a separate, planned operation.
+imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie"
+
 # --- High Availability ---
 # 3 instances: 1 Primary, 2 Replicas (Master-Slave)
 instances: 3
