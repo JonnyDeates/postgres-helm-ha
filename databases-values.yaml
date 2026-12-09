@@ -19,3 +19,4 @@ databases:
   - {name: appliance_remedy, owner: appliance_remedy_admin, createSecret: appliance-remedy}
   - {name: korean_practice, owner: korean_practice_admin, createSecret: korean-vocab-practice}
   - {name: jonsnebulouscars, owner: jonsnebulouscars_admin, createSecret: jonsnebulouscars}
+  - {name: retrosnakeplus, owner: retrosnakeplus_admin, createSecret: retrosnakeplus}
