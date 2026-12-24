@@ -1,0 +1,23 @@
+# The Longhorn UI has no login and can delete every volume and backup. Only the API servers may reach
+# it (that is how Rancher's Longhorn page connects), not the other pods in the cluster.
+# The addresses are the control-plane nodes' Calico tunnel addresses. After rebuilding one, check:
+#   kubectl get nodes -o yaml | grep IPv4VXLANTunnelAddr
+# Way in if Rancher's page stops working: kubectl -n longhorn-system port-forward svc/longhorn-frontend 8080:80
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: longhorn-ui-admin-only
+  namespace: longhorn-system
+spec:
+  podSelector:
+    matchLabels: {app: longhorn-ui}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: 8000, protocol: TCP}]
+      from:
+        - ipBlock: {cidr: 10.42.33.64/32}   # jon-control-1
+        - ipBlock: {cidr: 10.42.196.192/32} # jon-control-2
+        - ipBlock: {cidr: 10.42.61.192/32}  # jon-control-3
+        - ipBlock: {cidr: 10.42.120.0/32}   # jon-control-4
+        - ipBlock: {cidr: 10.42.234.192/32} # jon-control-5
+        - ipBlock: {cidr: 10.42.221.192/32} # jon-control-6
