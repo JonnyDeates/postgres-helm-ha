@@ -10,7 +10,7 @@
 #
 # `kubectl port-forward` is not affected. Traffic from the pod's own node is always allowed.
 # Onboarding an app that uses MinIO: add its namespace to the 9000 list (plus its bucket and a
-# scoped MinIO user, see home-cluster-notes/06-next.md "MinIO keys").
+# scoped MinIO user, see home-infra/docs/history/06-next.md "MinIO keys").
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
