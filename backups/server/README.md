@@ -14,6 +14,11 @@ Scripts live in `~/bin` on the server and run from the `jons-ubuntu-server` user
 GFS rule (`gfs-prune.sh`): every file ≤ 30 days, the earliest file of each month ≤ 365 days, the earliest
 file of each year forever. Dry run unless `--apply`.
 
+SSH keys: the cluster's two keys in `~/.ssh/authorized_keys` run `backup-sftp.sh` as a forced command. It
+allows SFTP only, from the node subnets, in a sandbox where every other folder is hidden:
+`minio minio-versions trilium` for the shared MinIO/Trilium key, `postgresql` for the dump key. A job that
+needs another folder must have it added to that line. The keys can still delete files in their own folders.
+
 Crontab entries:
 ```
 30 23 * * * APPLY=1 $HOME/bin/archive-gitlab.sh >> $HOME/backups/logs/gfs-gitlab.log 2>&1
